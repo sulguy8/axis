@@ -29,7 +29,7 @@ docker run -d --name axis-redis -p 6379:6379 redis
 ./gradlew bootRun
 ```
 
-http://localhost:8080 → `admin / admin1234!` 로그인 → **Generator** 화면에서
+http://localhost:8081 → `admin / admin1234!` 로그인 → **Generator** 화면에서
 `SAMPLE_TEMPLATE` + `sat` 입력 → 전체 생성 → 재기동 → `/d/sat` 에서 생성된 화면 확인.
 
 ## 규약 전문

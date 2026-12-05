@@ -89,5 +89,5 @@ docker run -d --name axis-redis -p 6379:6379 redis
 # 2. 스키마 적용: src/main/resources/db/schema.sql
 # 3. 기동 (Java 21)
 ./gradlew bootRun
-# → http://localhost:8080 (admin / admin1234!)
+# → http://localhost:8081 (admin / admin1234!)
 ```

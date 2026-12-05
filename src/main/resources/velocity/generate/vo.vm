@@ -27,8 +27,11 @@ public class ${req.pascal}VO extends CommonVO {
 #if($gen.hidden)
 	@JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
 #end
-	private ${gen.javaType} ${gen.varName};#if($gen.columnComment && $gen.columnComment != "") // ${gen.columnComment}#end
-
+#if($gen.columnComment && $gen.columnComment != "")
+	private ${gen.javaType} ${gen.varName}; // ${gen.columnComment}
+#else
+	private ${gen.javaType} ${gen.varName};
+#end
 #end
 #end
 }

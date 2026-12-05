@@ -1,6 +1,6 @@
 # 로컬 개발 설정 — 전부 샘플 값. 실제 운영 자격증명은 커밋하지 않는다.
 server:
-  port: 8080
+  port: 8081
 
 spring:
   datasource:

@@ -7,8 +7,11 @@
 
 	<sql id="columns">
 #foreach($gen in $genList)
-		${req.alias}.${gen.columnName}#if($foreach.hasNext),#end
-
+#if($foreach.hasNext)
+		${req.alias}.${gen.columnName},
+#else
+		${req.alias}.${gen.columnName}
+#end
 #end
 	</sql>
 
