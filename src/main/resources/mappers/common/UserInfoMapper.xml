@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="dev.axis.security.mapper.UserInfoMapper">
+
+	<select id="selectUSIByUsiId" resultType="usi">
+		SELECT
+			usi.USI_NUM, usi.USI_ID, usi.USI_PW, usi.USI_NAME, usi.USI_EMAIL, usi.USI_ROLE,
+			usi.ACTIVE, usi.CREUSR, usi.CREDAT, usi.CRETIM, usi.LMOUSR, usi.LMODAT, usi.LMOTIM
+		FROM USER_INFO usi
+		WHERE usi.USI_ID = #{usiId}
+		  AND usi.ACTIVE = 1
+	</select>
+
+	<insert id="insertUSI" parameterType="usi" useGeneratedKeys="true" keyProperty="usiNum" keyColumn="USI_NUM">
+		INSERT INTO USER_INFO (
+			USI_ID, USI_PW, USI_NAME, USI_EMAIL, USI_ROLE,
+			CREDAT, CRETIM, LMODAT, LMOTIM
+		) VALUES (
+			#{usiId}, #{usiPw}, #{usiName}, #{usiEmail}, #{usiRole},
+			DATE_FORMAT(NOW(),'%Y%m%d'), DATE_FORMAT(NOW(),'%H%i%S'),
+			DATE_FORMAT(NOW(),'%Y%m%d'), DATE_FORMAT(NOW(),'%H%i%S')
+		)
+	</insert>
+</mapper>

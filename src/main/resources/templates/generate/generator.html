@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{common/layout :: head('Generator')}"></head>
+<body>
+<nav th:replace="~{common/layout :: header('generate')}"></nav>
+<main class="main">
+	<h1>Code Generator <span class="badge">table → full-stack</span></h1>
+	<p>테이블명과 alias(소문자 3글자)를 입력하면 Controller / Service / VO / Mapper / Mapper XML / 화면(html)을 규약대로 생성합니다.</p>
+
+	<section class="gen-form">
+		<input type="text" id="tableSchema" placeholder="스키마(비우면 현재 DB)"/>
+		<input type="text" id="tableName" placeholder="테이블명 (예: USER_INFO)"/>
+		<input type="text" id="alias" placeholder="alias (예: usi)" maxlength="3" style="width:110px"/>
+		<button type="button" class="ghost" id="btn-preview">컬럼 미리보기</button>
+		<button type="button" id="btn-generate">전체 생성</button>
+	</section>
+
+	<div class="notice" id="notice" style="display:none"></div>
+
+	<section id="preview-area" style="display:none">
+		<h2>컬럼 매핑</h2>
+		<table class="grid">
+			<thead>
+				<tr><th>컬럼</th><th>DB 타입</th><th>Java 타입</th><th>필드명</th><th>분류</th><th>코멘트</th></tr>
+			</thead>
+			<tbody id="preview-body"></tbody>
+		</table>
+	</section>
+
+	<section class="gen-result" id="result-area" style="display:none">
+		<h2>생성 결과</h2>
+		<ul class="paths" id="paths"></ul>
+		<div class="tabs" id="tabs"></div>
+		<pre id="code-view"></pre>
+	</section>
+</main>
+
+<script th:src="@{/js/base.js}"></script>
+
+<!-- 서버 주입 값은 이 짧은 블록에서만 -->
+<script th:inline="javascript">
+const DEFAULT_SCHEMA = /*[[${@environment.getProperty('generate.default-database-name')}]]*/ '';
+</script>
+
+<script th:inline="none">
+const DATA_SET = {
+	columns: [],     /* GET /generate/columns 응답 */
+	result: null,    /* POST /generate/all 응답: {codes, writtenPaths, notices} */
+	activeTab: null
+};
+
+function init() {
+	document.getElementById('tableSchema').value = DEFAULT_SCHEMA || '';
+	document.getElementById('btn-preview').addEventListener('click', loadColumns);
+	document.getElementById('btn-generate').addEventListener('click', generateAll);
+}
+
+function reqParam() {
+	return {
+		tableSchema: document.getElementById('tableSchema').value.trim(),
+		tableName: document.getElementById('tableName').value.trim(),
+		alias: document.getElementById('alias').value.trim()
+	};
+}
+
+async function loadColumns() {
+	const p = reqParam();
+	const params = new URLSearchParams();
+	if (p.tableSchema) params.set('tableSchema', p.tableSchema);
+	params.set('tableName', p.tableName);
+	try {
+		DATA_SET.columns = await api('/generate/columns?' + params.toString());
+		drawColumns();
+	} catch (e) {
+		showNotice(e.message);
+	}
+}
+
+function drawColumns() {
+	const tbody = document.getElementById('preview-body');
+	tbody.innerHTML = '';
+	DATA_SET.columns.forEach(function (col) {
+		const tr = document.createElement('tr');
+		[col.columnName, col.dataType, col.javaType, col.varName, col.type, col.columnComment].forEach(function (v) {
+			const td = document.createElement('td');
+			td.textContent = v == null ? '' : v;
+			tr.appendChild(td);
+		});
+		tbody.appendChild(tr);
+	});
+	document.getElementById('preview-area').style.display = '';
+	showNotice('');
+}
+
+async function generateAll() {
+	try {
+		DATA_SET.result = await api('/generate/all', { method: 'POST', body: reqParam() });
+		drawResult();
+	} catch (e) {
+		showNotice(e.message);
+	}
+}
+
+function drawResult() {
+	const r = DATA_SET.result;
+	showNotice(r.notices.join(' / '));
+
+	const paths = document.getElementById('paths');
+	paths.innerHTML = '';
+	r.writtenPaths.forEach(function (p) {
+		const li = document.createElement('li');
+		li.textContent = p;
+		paths.appendChild(li);
+	});
+
+	const tabs = document.getElementById('tabs');
+	tabs.innerHTML = '';
+	Object.keys(r.codes).forEach(function (target) {
+		const btn = document.createElement('button');
+		btn.type = 'button';
+		btn.textContent = target;
+		btn.addEventListener('click', function () { selectTab(target); });
+		tabs.appendChild(btn);
+	});
+
+	document.getElementById('result-area').style.display = '';
+	selectTab(Object.keys(r.codes)[0]);
+}
+
+function selectTab(target) {
+	DATA_SET.activeTab = target;
+	document.getElementById('code-view').textContent = DATA_SET.result.codes[target];
+	Array.prototype.forEach.call(document.getElementById('tabs').children, function (btn) {
+		btn.classList.toggle('on', btn.textContent === target);
+	});
+}
+
+function showNotice(message) {
+	const el = document.getElementById('notice');
+	el.textContent = message || '';
+	el.style.display = message ? '' : 'none';
+}
+
+init();
+</script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<!--
+  AXIS 공용 프래그먼트 모음 (데코레이터 아님).
+  각 페이지는 자기 <html><body> 셸을 소유하고, 여기서 th:replace로 조각만 가져간다.
+  - head(title)   : meta/csrf/css
+  - header(active): 상단 GNB. active는 강조할 메뉴 키
+-->
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head th:fragment="head(title)">
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title th:text="${title} + ' · AXIS'">AXIS</title>
+	<meta name="_csrf" th:content="${_csrf != null ? _csrf.token : ''}">
+	<meta name="_csrf_header" th:content="${_csrf != null ? _csrf.headerName : ''}">
+	<link rel="stylesheet" th:href="@{/css/axis.css}">
+</head>
+
+<body>
+	<nav th:fragment="header(active)" class="gnb">
+		<a class="brand" th:href="@{/}">AXIS</a>
+		<a th:href="@{/generate}" th:classappend="${active == 'generate'} ? 'on'">Generator</a>
+		<span class="spacer"></span>
+		<span class="me" th:if="${me != null}" th:text="${me.usiName}">사용자</span>
+		<form th:if="${me != null}" class="logout-form" th:action="@{/api/auth/logout}" method="post">
+			<button type="submit" class="link">로그아웃</button>
+		</form>
+	</nav>
+</body>
+</html>

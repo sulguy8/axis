@@ -1,0 +1,82 @@
+/* AXIS 기본 스타일 — 프레임워크 없이 가볍게 */
+* { box-sizing: border-box; }
+body {
+	margin: 0;
+	font-family: 'Pretendard', 'Malgun Gothic', system-ui, sans-serif;
+	font-size: 14px;
+	color: #1f2430;
+	background: #f6f7f9;
+}
+
+/* GNB */
+.gnb {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	padding: 0 20px;
+	height: 52px;
+	background: #1f2430;
+	color: #fff;
+}
+.gnb a { color: #c8cdd8; text-decoration: none; padding: 6px 10px; border-radius: 6px; }
+.gnb a.on, .gnb a:hover { color: #fff; background: #343b4d; }
+.gnb .brand { font-weight: 700; font-size: 16px; color: #fff; letter-spacing: 1px; }
+.gnb .spacer { flex: 1; }
+.gnb .me { color: #c8cdd8; }
+.logout-form { margin: 0; }
+button.link { background: none; border: none; color: #c8cdd8; cursor: pointer; font-size: 13px; }
+button.link:hover { color: #fff; }
+
+/* 본문 */
+.main { max-width: 1080px; margin: 24px auto; padding: 0 20px; }
+h1 { font-size: 20px; }
+.badge {
+	font-size: 12px; font-weight: 600; vertical-align: middle;
+	background: #e4e9f2; color: #44506b; border-radius: 10px; padding: 2px 10px; margin-left: 6px;
+}
+
+/* 폼 요소 */
+input[type=text], input[type=password], select {
+	height: 34px; padding: 0 10px; border: 1px solid #d4d9e2; border-radius: 6px; background: #fff;
+}
+input:focus, select:focus { outline: 2px solid #5b7cfa33; border-color: #5b7cfa; }
+button {
+	height: 34px; padding: 0 16px; border: none; border-radius: 6px;
+	background: #5b7cfa; color: #fff; cursor: pointer; font-size: 14px;
+}
+button:hover { background: #4a69e8; }
+button.ghost { background: #fff; color: #44506b; border: 1px solid #d4d9e2; }
+button.ghost:hover { background: #eef1f6; }
+
+.search-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+
+/* 테이블 */
+table.grid { width: 100%; border-collapse: collapse; background: #fff; border-radius: 8px; overflow: hidden; }
+table.grid th, table.grid td { padding: 9px 12px; border-bottom: 1px solid #edf0f5; text-align: left; }
+table.grid th { background: #f0f2f7; font-weight: 600; color: #44506b; }
+table.grid tbody tr:hover { background: #f8faff; }
+
+.pager { display: flex; align-items: center; gap: 12px; justify-content: center; margin: 16px 0; }
+.pager button { background: #fff; color: #44506b; border: 1px solid #d4d9e2; }
+
+/* 로그인 */
+body.auth { display: flex; align-items: center; justify-content: center; min-height: 100vh; }
+.login-box {
+	width: 320px; background: #fff; border-radius: 12px; padding: 32px;
+	box-shadow: 0 8px 30px rgba(31, 36, 48, .08); display: flex; flex-direction: column; gap: 10px;
+}
+.login-box h1 { text-align: center; letter-spacing: 4px; margin: 0 0 12px; }
+.error { color: #d64545; font-size: 13px; min-height: 18px; margin: 0; }
+
+/* 제너레이터 */
+.gen-form { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 16px; }
+.gen-result pre {
+	background: #1f2430; color: #d8dee9; padding: 16px; border-radius: 8px;
+	overflow: auto; max-height: 480px; font-size: 13px; line-height: 1.5;
+}
+.tabs { display: flex; gap: 6px; margin: 12px 0 0; flex-wrap: wrap; }
+.tabs button { background: #fff; color: #44506b; border: 1px solid #d4d9e2; height: 30px; padding: 0 12px; }
+.tabs button.on { background: #5b7cfa; color: #fff; border-color: #5b7cfa; }
+.notice { color: #9a6b00; background: #fff7e0; border: 1px solid #f0dfa8; padding: 8px 12px; border-radius: 6px; margin: 12px 0; }
+.paths { font-size: 13px; color: #44506b; margin: 12px 0; }
+.paths li { margin: 2px 0; }

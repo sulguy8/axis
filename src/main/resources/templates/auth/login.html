@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{common/layout :: head('로그인')}"></head>
+<body class="auth">
+<main class="login-box">
+	<h1>AXIS</h1>
+	<input type="text" id="usiId" placeholder="아이디" autofocus/>
+	<input type="password" id="usiPw" placeholder="비밀번호"/>
+	<button type="button" id="btn-login">로그인</button>
+	<p class="error" id="login-error"></p>
+</main>
+
+<script th:src="@{/js/base.js}"></script>
+<script th:inline="none">
+const DATA_SET = {};   /* 로그인 화면은 서버 데이터 없음 */
+
+function init() {
+	document.getElementById('btn-login').addEventListener('click', doLogin);
+	document.getElementById('usiPw').addEventListener('keydown', function (e) {
+		if (e.key === 'Enter') doLogin();
+	});
+}
+
+async function doLogin() {
+	const errorEl = document.getElementById('login-error');
+	errorEl.textContent = '';
+	try {
+		const data = await api('/api/auth/login', {
+			method: 'POST',
+			form: {
+				usiId: document.getElementById('usiId').value,
+				usiPw: document.getElementById('usiPw').value
+			}
+		});
+		location.href = data.url;
+	} catch (e) {
+		errorEl.textContent = e.message;
+	}
+}
+
+init();
+</script>
+</body>
+</html>

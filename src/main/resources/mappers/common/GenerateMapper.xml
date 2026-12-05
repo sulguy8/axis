@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="dev.axis.generate.mapper.GenerateMapper">
+
+	<select id="selectTableColumns" resultType="dev.axis.generate.vo.GenerateVO">
+		SELECT
+			TABLE_SCHEMA, TABLE_NAME, COLUMN_NAME, ORDINAL_POSITION,
+			DATA_TYPE, CHARACTER_MAXIMUM_LENGTH, COLUMN_KEY, IS_NULLABLE, COLUMN_COMMENT
+		FROM INFORMATION_SCHEMA.COLUMNS
+		<where>
+			<if test='tableSchema == null or tableSchema == ""'>
+				AND TABLE_SCHEMA = DATABASE()
+			</if>
+			<if test='tableSchema != null and tableSchema != ""'>
+				AND TABLE_SCHEMA = #{tableSchema}
+			</if>
+			AND TABLE_NAME = #{tableName}
+		</where>
+		ORDER BY ORDINAL_POSITION
+	</select>
+</mapper>
