@@ -40,7 +40,8 @@
 const COLS = ['satNum', 'satTitle', 'satContent', 'satTag', 'satCount', 'satPrice', 'satOpenAt', ];
 
 const DATA_SET = {
-	list: [],                                   /* GET /api/sats 응답의 list */
+	satList: [],                       /* selectSATList — GET /api/sats */
+	sat: {},                           /* selectSAT — GET /api/sat/{num} */
 	page: { pageNum: 1, pageSize: 20, total: 0, pages: 0 }
 };
 
@@ -69,7 +70,7 @@ async function loadList() {
 	if (document.getElementById('q-satTitle').value) params.set('satTitle', document.getElementById('q-satTitle').value);
 	if (document.getElementById('q-satTag').value) params.set('satTag', document.getElementById('q-satTag').value);
 	const data = await api('/api/sats?' + params.toString());
-	DATA_SET.list = data.list;
+	DATA_SET.satList = data.list;
 	DATA_SET.page.total = data.total;
 	DATA_SET.page.pages = data.pages;
 	draw();
@@ -78,7 +79,7 @@ async function loadList() {
 function draw() {
 	const tbody = document.getElementById('grid-body');
 	tbody.innerHTML = '';
-	DATA_SET.list.forEach(function (row) {
+	DATA_SET.satList.forEach(function (row) {
 		const tr = document.createElement('tr');
 		COLS.forEach(function (key) {
 			const td = document.createElement('td');

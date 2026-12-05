@@ -52,6 +52,16 @@ Spring Boot 4.2 / Java 21 / MyBatis / Thymeleaf. **DB 스키마가 단일 진실
   2. (필요시) **짧은 `th:inline="javascript"` 블록** — 서버 주입 값은 여기서만: `const X = /*[[${model}]]*/ '기본값';`
   3. **`th:inline="none"` 로직 블록**: 최상단 `const DATA_SET = {...}` (화면 상태의 단일 객체, 키를 미리 선언하고 주석으로 데이터 출처 명시) → `function init() {...}` → **블록 마지막 줄 `init();`** (DOMContentLoaded 쓰지 않음 — 스크립트가 마크업 뒤에 있으므로)
 - 업무 데이터는 서버 모델 주입이 아니라 init()에서 `api()`로 가져와 `DATA_SET`에 채운다.
+- **DATA_SET이 화면 데이터의 단일 원천(SSOT)이다.** 백엔드 응답을 새 변수에 담아 쓰지 않는다 —
+  반드시 DATA_SET의 키에 할당하고, 렌더링·로직은 전부 DATA_SET에서 읽는다.
+- **DATA_SET 키는 백엔드 조회 메서드와 1:1 대응하며, 화면이 쓸 키를 최상단에 전부 선언한다**:
+  ```js
+  const DATA_SET = {
+      satList: [],   /* selectSATList — GET /api/sats */
+      sat: {},       /* selectSAT — GET /api/sat/{num} */
+  };
+  ```
+  키 이름만 봐도 어느 API에서 온 데이터인지 알 수 있어야 한다.
 
 ## 제너레이터 (local 프로필 전용)
 

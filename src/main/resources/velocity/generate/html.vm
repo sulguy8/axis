@@ -41,7 +41,8 @@
 const COLS = [#foreach($gen in $genList)#if($gen.type != "ro" && $gen.varName != "active" && !$gen.hidden)'${gen.varName}'#if($foreach.hasNext), #end#end#end];
 
 const DATA_SET = {
-	list: [],                                   /* GET /api/${req.alias}s 응답의 list */
+	${req.alias}List: [],                       /* select${req.aliasUpper}List — GET /api/${req.alias}s */
+	${req.alias}: {},                           /* select${req.aliasUpper} — GET /api/${req.alias}/{num} */
 	page: { pageNum: 1, pageSize: 20, total: 0, pages: 0 }
 };
 
@@ -73,7 +74,7 @@ async function loadList() {
 #end
 #end
 	const data = await api('/api/${req.alias}s?' + params.toString());
-	DATA_SET.list = data.list;
+	DATA_SET.${req.alias}List = data.list;
 	DATA_SET.page.total = data.total;
 	DATA_SET.page.pages = data.pages;
 	draw();
@@ -82,7 +83,7 @@ async function loadList() {
 function draw() {
 	const tbody = document.getElementById('grid-body');
 	tbody.innerHTML = '';
-	DATA_SET.list.forEach(function (row) {
+	DATA_SET.${req.alias}List.forEach(function (row) {
 		const tr = document.createElement('tr');
 		COLS.forEach(function (key) {
 			const td = document.createElement('td');
