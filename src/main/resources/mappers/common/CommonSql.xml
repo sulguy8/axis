@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  감사 컬럼 기록 규약의 단일 원천. 모든 매퍼(생성물 포함)가 이 프래그먼트를 include 한다.
+  - 날짜/시각: SQL이 자동 기록 (YYYYMMDD / HHMMSS)
+  - 사용자(CREUSR/LMOUSR): AuditUserInterceptor가 VO에 주입한 값
+-->
+<mapper namespace="dev.axis.common.CommonSql">
+
+	<sql id="auditInsertColumns">CREUSR, CREDAT, CRETIM, LMOUSR, LMODAT, LMOTIM</sql>
+
+	<sql id="auditInsertValues">#{creusr}, DATE_FORMAT(NOW(),'%Y%m%d'), DATE_FORMAT(NOW(),'%H%i%S'), #{lmousr}, DATE_FORMAT(NOW(),'%Y%m%d'), DATE_FORMAT(NOW(),'%H%i%S')</sql>
+
+	<sql id="auditUpdateDates">LMODAT = DATE_FORMAT(NOW(),'%Y%m%d'), LMOTIM = DATE_FORMAT(NOW(),'%H%i%S')</sql>
+
+	<sql id="auditUpdateSet">LMOUSR = #{lmousr}, <include refid="dev.axis.common.CommonSql.auditUpdateDates"/></sql>
+</mapper>

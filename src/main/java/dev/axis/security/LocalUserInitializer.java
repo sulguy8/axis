@@ -6,7 +6,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 import dev.axis.security.mapper.UserInfoMapper;
-import dev.axis.security.vo.UserVO;
+import dev.axis.security.vo.UserInfoVO;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
@@ -27,7 +27,7 @@ public class LocalUserInitializer implements CommandLineRunner {
 		if (userInfoMapper.selectUSIByUsiId("admin") != null) {
 			return;
 		}
-		UserVO admin = new UserVO();
+		UserInfoVO admin = new UserInfoVO();
 		admin.setUsiId("admin");
 		admin.setUsiPw(passwordEncoder.encode("admin1234!"));
 		admin.setUsiName("관리자");

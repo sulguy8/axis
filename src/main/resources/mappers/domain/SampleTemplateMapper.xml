@@ -68,8 +68,7 @@
 			<if test='satOpenAt != null'>
 				SAT_OPEN_AT,
 			</if>
-			CREDAT, CRETIM,
-			LMODAT, LMOTIM
+			<include refid="dev.axis.common.CommonSql.auditInsertColumns"/>
 		) VALUES (
 			<if test='satTitle != null and satTitle != ""'>
 				#{satTitle},
@@ -89,8 +88,7 @@
 			<if test='satOpenAt != null'>
 				#{satOpenAt},
 			</if>
-			DATE_FORMAT(NOW(),'%Y%m%d'), DATE_FORMAT(NOW(),'%H%i%S'),
-			DATE_FORMAT(NOW(),'%Y%m%d'), DATE_FORMAT(NOW(),'%H%i%S')
+			<include refid="dev.axis.common.CommonSql.auditInsertValues"/>
 		)
 	</insert>
 
@@ -115,8 +113,7 @@
 			<if test='satOpenAt != null'>
 				SAT_OPEN_AT = #{satOpenAt},
 			</if>
-			LMODAT = DATE_FORMAT(NOW(),'%Y%m%d'),
-			LMOTIM = DATE_FORMAT(NOW(),'%H%i%S')
+			<include refid="dev.axis.common.CommonSql.auditUpdateSet"/>
 		</set>
 		WHERE SAT_NUM = #{satNum}
 	</update>
@@ -124,8 +121,10 @@
 	<delete id="deleteSAT">
 		UPDATE SAMPLE_TEMPLATE
 		SET ACTIVE = 0,
-			LMODAT = DATE_FORMAT(NOW(),'%Y%m%d'),
-			LMOTIM = DATE_FORMAT(NOW(),'%H%i%S')
-		WHERE SAT_NUM = #{satNum}
+			<include refid="dev.axis.common.CommonSql.auditUpdateDates"/>
+		WHERE SAT_NUM IN
+		<foreach collection="list" item="num" open="(" separator="," close=")">
+			#{num}
+		</foreach>
 	</delete>
 </mapper>

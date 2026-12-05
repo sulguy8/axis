@@ -4,8 +4,7 @@
 
 	<select id="selectTableColumns" resultType="dev.axis.generate.vo.GenerateVO">
 		SELECT
-			TABLE_SCHEMA, TABLE_NAME, COLUMN_NAME, ORDINAL_POSITION,
-			DATA_TYPE, CHARACTER_MAXIMUM_LENGTH, COLUMN_KEY, IS_NULLABLE, COLUMN_COMMENT
+			COLUMN_NAME, DATA_TYPE, COLUMN_KEY, COLUMN_COMMENT
 		FROM INFORMATION_SCHEMA.COLUMNS
 		<where>
 			<if test='tableSchema == null or tableSchema == ""'>

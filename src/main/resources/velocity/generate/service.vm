@@ -9,6 +9,7 @@ import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
 
 import ${req.basePackage}.common.exception.BizException;
+import ${req.basePackage}.common.util.SortUtil;
 import ${req.basePackage}.common.vo.PaginationVO;
 import ${req.domainPackage}.mapper.${req.pascal}Mapper;
 import ${req.domainPackage}.vo.${req.pascal}VO;
@@ -22,9 +23,18 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class ${req.pascal}Service {
 
+	/** 정렬 허용 컬럼 — orders는 이 화이트리스트를 통과한 뒤에만 SQL에 닿는다 */
+	private static final List<String> SORTABLE_COLUMNS = List.of(
+#foreach($gen in $genList)
+			"${gen.columnName}"#if($foreach.hasNext),#end
+
+#end
+	);
+
 	private final ${req.pascal}Mapper ${req.alias}Mapper;
 
 	public PageInfo<${req.pascal}VO> select${req.aliasUpper}List(${req.pascal}VO ${req.alias}, PaginationVO page) {
+		${req.alias}.setOrders(SortUtil.whitelist(${req.alias}.getOrders(), SORTABLE_COLUMNS));
 		if (page.isPageFlag()) {
 			PageHelper.startPage(page.getPageNum(), page.getPageSize());
 		}
@@ -55,10 +65,7 @@ public class ${req.pascal}Service {
 
 	@Transactional
 	public Integer delete${req.aliasUpper}(List<${pkType}> ${req.alias}Nums) {
-		int cnt = 0;
-		for (${pkType} num : ${req.alias}Nums) {
-			cnt += ${req.alias}Mapper.delete${req.aliasUpper}(num);
-		}
+		int cnt = ${req.alias}Mapper.delete${req.aliasUpper}(${req.alias}Nums);
 		if (cnt != ${req.alias}Nums.size()) {
 			throw new BizException("삭제 중 문제가 발생했습니다. 다시 시도해주세요.");
 		}

@@ -23,7 +23,7 @@ import lombok.Setter;
 @Alias("${req.alias}")
 public class ${req.pascal}VO extends CommonVO {
 #foreach($gen in $genList)
-#if($gen.type != "ro" && $gen.varName != "active")
+#if($gen.voField)
 #if($gen.hidden)
 	@JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
 #end

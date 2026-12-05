@@ -16,5 +16,5 @@ public interface SampleTemplateMapper {
 	SampleTemplateVO selectSAT(Integer satNum);
 	Integer insertSAT(SampleTemplateVO sat);
 	Integer updateSAT(SampleTemplateVO sat);
-	Integer deleteSAT(Integer satNum);
+	Integer deleteSAT(List<Integer> satNums);
 }

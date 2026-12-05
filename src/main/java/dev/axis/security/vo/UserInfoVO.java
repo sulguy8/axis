@@ -24,7 +24,7 @@ import lombok.Setter;
 @Getter
 @Setter
 @Alias("usi")
-public class UserVO extends CommonVO implements UserDetails, Serializable {
+public class UserInfoVO extends CommonVO implements UserDetails, Serializable {
 
 	private static final long serialVersionUID = 1L;
 

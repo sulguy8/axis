@@ -30,7 +30,7 @@
 		<where>
 			${req.alias}.ACTIVE = 1
 #foreach($gen in $genList)
-#if($gen.type == "ed")
+#if($gen.searchable)
 			<if test='${gen.varName} != null and ${gen.varName} != ""'>
 				AND ${req.alias}.${gen.columnName} LIKE CONCAT('%', ${H}{${gen.varName}}, '%')
 			</if>
@@ -47,24 +47,22 @@
 	<insert id="insert${req.aliasUpper}" parameterType="${req.alias}" useGeneratedKeys="true" keyProperty="${req.alias}Num" keyColumn="${req.aliasUpper}_NUM">
 		INSERT INTO ${req.tableName} (
 #foreach($gen in $genList)
-#if($gen.type != "ro" && $gen.type != "pk" && $gen.varName != "active")
+#if($gen.writable)
 			<if test='${gen.varName} != null#if($gen.javaType == "String") and ${gen.varName} != ""#end'>
 				${gen.columnName},
 			</if>
 #end
 #end
-			CREDAT, CRETIM,
-			LMODAT, LMOTIM
+			<include refid="dev.axis.common.CommonSql.auditInsertColumns"/>
 		) VALUES (
 #foreach($gen in $genList)
-#if($gen.type != "ro" && $gen.type != "pk" && $gen.varName != "active")
+#if($gen.writable)
 			<if test='${gen.varName} != null#if($gen.javaType == "String") and ${gen.varName} != ""#end'>
 				${H}{${gen.varName}},
 			</if>
 #end
 #end
-			DATE_FORMAT(NOW(),'%Y%m%d'), DATE_FORMAT(NOW(),'%H%i%S'),
-			DATE_FORMAT(NOW(),'%Y%m%d'), DATE_FORMAT(NOW(),'%H%i%S')
+			<include refid="dev.axis.common.CommonSql.auditInsertValues"/>
 		)
 	</insert>
 
@@ -72,14 +70,13 @@
 		UPDATE ${req.tableName}
 		<set>
 #foreach($gen in $genList)
-#if($gen.type != "ro" && $gen.type != "pk" && $gen.varName != "active")
+#if($gen.writable)
 			<if test='${gen.varName} != null#if($gen.javaType == "String") and ${gen.varName} != ""#end'>
 				${gen.columnName} = ${H}{${gen.varName}},
 			</if>
 #end
 #end
-			LMODAT = DATE_FORMAT(NOW(),'%Y%m%d'),
-			LMOTIM = DATE_FORMAT(NOW(),'%H%i%S')
+			<include refid="dev.axis.common.CommonSql.auditUpdateSet"/>
 		</set>
 		WHERE ${req.aliasUpper}_NUM = ${H}{${req.alias}Num}
 	</update>
@@ -87,8 +84,10 @@
 	<delete id="delete${req.aliasUpper}">
 		UPDATE ${req.tableName}
 		SET ACTIVE = 0,
-			LMODAT = DATE_FORMAT(NOW(),'%Y%m%d'),
-			LMOTIM = DATE_FORMAT(NOW(),'%H%i%S')
-		WHERE ${req.aliasUpper}_NUM = ${H}{${req.alias}Num}
+			<include refid="dev.axis.common.CommonSql.auditUpdateDates"/>
+		WHERE ${req.aliasUpper}_NUM IN
+		<foreach collection="list" item="num" open="(" separator="," close=")">
+			${H}{num}
+		</foreach>
 	</delete>
 </mapper>

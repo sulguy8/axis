@@ -10,7 +10,9 @@ Spring Boot 4.2 / Java 21 / MyBatis / Thymeleaf. **DB 스키마가 단일 진실
 2. PK는 `{ALIAS}_NUM` (AUTO_INCREMENT). alias가 맞는지는 PK 컬럼명으로 교차 검증된다.
 3. 업무 컬럼은 `{ALIAS}_` 접두사, 모든 컬럼에 COMMENT 필수 (화면 라벨·코드 주석으로 쓰임).
 4. 공통 컬럼(모든 테이블): `ACTIVE`(1=사용, 0=삭제. DELETE 문 금지, 소프트 딜리트만),
-   `CREUSR/CREDAT/CRETIM`, `LMOUSR/LMODAT/LMOTIM` (날짜=YYYYMMDD, 시각=HHMMSS 문자열, SQL에서 자동 기록).
+   `CREUSR/CREDAT/CRETIM`, `LMOUSR/LMODAT/LMOTIM` — 전부 자동 기록:
+   날짜/시각(YYYYMMDD/HHMMSS 문자열)은 공용 SQL 프래그먼트(`CommonSql.xml`)가,
+   사용자(CREUSR/LMOUSR)는 `AuditUserInterceptor`가 로그인 세션에서 채운다. 손으로 쓰지 않는다.
 5. 반복 CRUD는 손으로 쓰지 않는다 — **제너레이터로 생성**하고, 비즈니스 로직 차이분만 수정한다.
 6. 응답에 노출하면 안 되는 컬럼(비밀번호 등)은 COMMENT에 `[hidden]` 마커 —
    생성 VO에 `@JsonProperty(WRITE_ONLY)`(입력은 받고 응답에서 제외), 생성 화면에서 미표시.
@@ -32,7 +34,9 @@ Spring Boot 4.2 / Java 21 / MyBatis / Thymeleaf. **DB 스키마가 단일 진실
 
 - **Controller**: 바인딩과 위임만. 모든 응답은 `ApiResponse.ok(data)` 봉투.
 - **Service**: 트랜잭션 경계. 실패는 `BizException(메시지)` — 전역 핸들러가 `{success:false, message}`로 변환.
-- **Mapper XML**: 문자열(ed) 컬럼은 LIKE 동적 검색 조건, 목록은 `ACTIVE=1` 고정, 정렬은 `orders`(서버에서 화이트리스트 검증 필요), 페이징은 PageHelper(`PageInfo` 반환).
+- **Mapper XML**: 문자열(ed) 컬럼은 LIKE 동적 검색 조건, 목록은 `ACTIVE=1` 고정, 감사 컬럼은
+  `CommonSql.xml` 프래그먼트 include(수기 매퍼도 동일), 삭제는 IN절 일괄 소프트 딜리트, 페이징은 PageHelper(`PageInfo` 반환).
+  정렬 `orders`는 생성된 Service가 `SortUtil.whitelist(orders, SORTABLE_COLUMNS)`로 자동 검증 — 원문이 SQL에 닿지 않는다.
 - **VO**: `CommonVO` 상속, 업무 컬럼만 선언. **의도된 단순화: 테이블당 VO 하나가 요청/응답/DB행을 겸한다**
   (Req/Res DTO 분리 없음 — 제너레이터가 구조를 보장하는 템플릿 특성상 단순성을 택함). 이를 지키기 위한 불변 규칙:
   - **VO에 테이블 컬럼 외 필드를 추가하지 않는다.** 조인·집계·화면 전용 데이터가 필요해지면 그때 별도 DTO를 만든다 (VO에 얹지 말 것).
@@ -71,8 +75,8 @@ Spring Boot 4.2 / Java 21 / MyBatis / Thymeleaf. **DB 스키마가 단일 진실
 - 화면: `GET /generate` · API: `GET /generate/columns`, `POST /generate/all`, `POST /generate/{target}`
 - 입력: 테이블명 + alias. 출력: controller / service / vo / mapper / mapper-xml / html 6종이
   위 표의 경로에 **파일로 생성**된다 (기존 파일 덮어씀 — 응답 notices로 경고).
-- 타입 매핑은 `application.yml`의 `generate.convert`가 결정 (매핑 없는 타입은 명시적 에러).
-  분류코드: `pk`(PK) `ro`(감사컬럼, 생성 제외) `num`(정수) `dbl`(실수) `dt`(일시) `ed`(한줄입력) `tx`(여러줄).
+- 분류 규약은 전부 설정: 타입 매핑은 `generate.convert`, 감사(ro) 컬럼 목록은 `generate.ro-columns`
+  (매핑 없는 타입은 명시적 에러). 분류코드: `pk`(PK) `ro`(감사컬럼, 생성 제외) `num`(정수) `dbl`(실수) `dt`(일시) `ed`(한줄입력) `tx`(여러줄).
 - 규약의 원본은 `resources/velocity/generate/*.vm` — **규약을 바꾸려면 이 템플릿을 바꾼다.**
 
 ## 시큐리티 / 세션

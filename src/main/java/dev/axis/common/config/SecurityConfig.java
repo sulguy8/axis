@@ -10,6 +10,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 
+import dev.axis.common.response.ApiResponse;
+import dev.axis.common.response.JsonResponseWriter;
 import dev.axis.security.handler.LoginFailureHandler;
 import dev.axis.security.handler.LoginSuccessHandler;
 import jakarta.servlet.http.HttpServletResponse;
@@ -30,6 +32,7 @@ public class SecurityConfig {
 
 	private final LoginSuccessHandler loginSuccessHandler;
 	private final LoginFailureHandler loginFailureHandler;
+	private final JsonResponseWriter jsonWriter;
 
 	@Bean
 	PasswordEncoder passwordEncoder() {
@@ -54,11 +57,8 @@ public class SecurityConfig {
 				.logoutUrl("/api/auth/logout")
 				.logoutSuccessUrl("/login"))
 			.exceptionHandling(e -> e.defaultAuthenticationEntryPointFor(
-				(request, response, ex) -> {
-					response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-					response.setContentType("application/json;charset=UTF-8");
-					response.getWriter().print("{\"success\":false,\"data\":null,\"message\":\"로그인이 필요합니다.\"}");
-				},
+				(request, response, ex) -> jsonWriter.write(response, HttpServletResponse.SC_UNAUTHORIZED,
+					ApiResponse.error("로그인이 필요합니다.")),
 				PathPatternRequestMatcher.withDefaults().matcher("/api/**")));
 		return http.build();
 	}

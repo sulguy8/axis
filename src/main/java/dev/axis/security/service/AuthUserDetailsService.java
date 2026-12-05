@@ -6,7 +6,7 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
 import dev.axis.security.mapper.UserInfoMapper;
-import dev.axis.security.vo.UserVO;
+import dev.axis.security.vo.UserInfoVO;
 import lombok.RequiredArgsConstructor;
 
 @Service
@@ -17,7 +17,7 @@ public class AuthUserDetailsService implements UserDetailsService {
 
 	@Override
 	public UserDetails loadUserByUsername(String usiId) throws UsernameNotFoundException {
-		UserVO user = userInfoMapper.selectUSIByUsiId(usiId);
+		UserInfoVO user = userInfoMapper.selectUSIByUsiId(usiId);
 		if (user == null) {
 			throw new UsernameNotFoundException("존재하지 않는 사용자입니다: " + usiId);
 		}

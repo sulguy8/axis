@@ -14,6 +14,7 @@ public class VelocityConfig {
 		VelocityEngine engine = new VelocityEngine();
 		engine.setProperty(RuntimeConstants.RESOURCE_LOADERS, "classpath");
 		engine.setProperty("resource.loader.classpath.class", ClasspathResourceLoader.class.getName());
+		engine.setProperty("resource.loader.classpath.cache", "true");
 		engine.init();
 		return engine;
 	}

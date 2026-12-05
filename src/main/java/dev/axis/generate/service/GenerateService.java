@@ -11,6 +11,7 @@ import org.apache.velocity.VelocityContext;
 import org.springframework.stereotype.Service;
 
 import dev.axis.common.exception.BizException;
+import dev.axis.common.util.NamingUtils;
 import dev.axis.generate.config.GenerateProperties;
 import dev.axis.generate.mapper.GenerateMapper;
 import dev.axis.generate.vo.GenerateReqVO;
@@ -25,7 +26,6 @@ public class GenerateService {
 	public static final List<String> ALL_TARGETS = List.of("controller", "service", "vo", "mapper", "mapper-xml", "html");
 
 	private static final Pattern ALIAS_PATTERN = Pattern.compile("^[a-z]{3}$");
-	private static final List<String> RO_COLUMNS = List.of("creusr", "credat", "cretim", "lmousr", "lmodat", "lmotim");
 
 	private final GenerateMapper generateMapper;
 	private final VelocityService velocityService;
@@ -39,7 +39,7 @@ public class GenerateService {
 
 	public GenerateResVO generate(GenerateReqVO req, List<String> targets) {
 		validateAlias(req);
-		prepareNames(req);
+		req.setBasePackage(props.getBasePackage());
 
 		List<GenerateVO> columns = selectTableColumns(req);
 		if (columns.isEmpty()) {
@@ -100,46 +100,52 @@ public class GenerateService {
 		}
 	}
 
-	private void prepareNames(GenerateReqVO req) {
-		req.setBasePackage(props.getBasePackage());
-		req.setDomainPackage(props.getBasePackage() + ".domain." + req.getAlias());
-		req.setPascal(toPascal(req.getTableName()));
-		req.setAliasUpper(req.getAlias().toUpperCase());
-		req.setAliasPascal(Character.toUpperCase(req.getAlias().charAt(0)) + req.getAlias().substring(1));
-	}
-
-	/** 컬럼 메타데이터에 varName / javaType / type(화면 힌트) / hidden을 채운다 */
+	/** 컬럼 메타데이터에 varName / javaType / type / hidden / 템플릿 판별 불리언을 채운다 */
 	private void enrich(GenerateVO gen) {
-		gen.setVarName(toCamel(gen.getColumnName()));
-		gen.setJavaType(resolveJavaType(gen.getDataType()));
-		gen.setType(resolveType(gen));
+		gen.setVarName(NamingUtils.toCamel(gen.getColumnName()));
+
 		String comment = gen.getColumnComment();
 		if (comment != null && comment.contains("[hidden]")) {
 			gen.setHidden(true);
 			gen.setColumnComment(comment.replace("[hidden]", "").trim());
 		}
-	}
 
-	private String resolveJavaType(String dataType) {
-		GenerateProperties.Convert c = props.getConvert();
-		if (c.getIntType().contains(dataType)) return "Integer";
-		if (c.getLongType().contains(dataType)) return "Long";
-		if (c.getDoubleType().contains(dataType)) return "Double";
-		if (c.getDateType().contains(dataType)) return "LocalDateTime";
-		if (c.getStringType().contains(dataType) || c.getTextType().contains(dataType)) return "String";
-		throw new BizException("매핑되지 않은 DB 타입입니다: " + dataType + " — application.yml의 generate.convert에 추가하세요.");
-	}
-
-	private String resolveType(GenerateVO gen) {
-		if (RO_COLUMNS.contains(gen.getColumnName().toLowerCase())) return "ro";
-		if ("PRI".equals(gen.getColumnKey())) return "pk";
+		// dataType을 한 번만 분류하고, javaType·화면type은 그 결과에서 파생
 		GenerateProperties.Convert c = props.getConvert();
 		String dataType = gen.getDataType();
-		if (c.getIntType().contains(dataType) || c.getLongType().contains(dataType)) return "num";
-		if (c.getDoubleType().contains(dataType)) return "dbl";
-		if (c.getDateType().contains(dataType)) return "dt";
-		if (c.getTextType().contains(dataType)) return "tx";
-		return "ed";
+		String javaType;
+		String type;
+		if (c.getIntType().contains(dataType)) {
+			javaType = "Integer"; type = "num";
+		} else if (c.getLongType().contains(dataType)) {
+			javaType = "Long"; type = "num";
+		} else if (c.getDoubleType().contains(dataType)) {
+			javaType = "Double"; type = "dbl";
+		} else if (c.getDateType().contains(dataType)) {
+			javaType = "LocalDateTime"; type = "dt";
+		} else if (c.getTextType().contains(dataType)) {
+			javaType = "String"; type = "tx";
+		} else if (c.getStringType().contains(dataType)) {
+			javaType = "String"; type = "ed";
+		} else {
+			throw new BizException("매핑되지 않은 DB 타입입니다: " + dataType + " — application.yml의 generate.convert에 추가하세요.");
+		}
+		if (props.getRoColumns().contains(gen.getColumnName().toLowerCase())) {
+			type = "ro";
+		} else if ("PRI".equals(gen.getColumnKey())) {
+			type = "pk";
+		}
+		gen.setJavaType(javaType);
+		gen.setType(type);
+
+		// 템플릿 포함 여부의 단일 원천
+		boolean ro = "ro".equals(type);
+		boolean pk = "pk".equals(type);
+		boolean active = "active".equals(gen.getVarName());
+		gen.setVoField(!ro && !active);
+		gen.setWritable(!ro && !pk && !active);
+		gen.setDisplayed(!ro && !active && !gen.isHidden());
+		gen.setSearchable("ed".equals(type) && !gen.isHidden());
 	}
 
 	private Path outputPath(GenerateReqVO req, String target) {
@@ -166,21 +172,5 @@ public class GenerateService {
 
 	private String packageToPath(String packageName) {
 		return packageName.replace('.', '/');
-	}
-
-	/** USER_INFO → UserInfo */
-	private String toPascal(String snake) {
-		StringBuilder sb = new StringBuilder();
-		for (String part : snake.toLowerCase().split("_")) {
-			if (part.isEmpty()) continue;
-			sb.append(Character.toUpperCase(part.charAt(0))).append(part.substring(1));
-		}
-		return sb.toString();
-	}
-
-	/** USI_ID → usiId */
-	private String toCamel(String snake) {
-		String pascal = toPascal(snake);
-		return Character.toLowerCase(pascal.charAt(0)) + pascal.substring(1);
 	}
 }

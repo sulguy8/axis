@@ -66,15 +66,17 @@ async function loadList() {
 	const params = new URLSearchParams();
 	params.set('pageNum', DATA_SET.satList.pageNum);
 	params.set('pageSize', DATA_SET.satList.pageSize);
-	if (document.getElementById('q-satTitle').value) params.set('satTitle', document.getElementById('q-satTitle').value);
-	if (document.getElementById('q-satTag').value) params.set('satTag', document.getElementById('q-satTag').value);
+	const q2 = document.getElementById('q-satTitle').value;
+	if (q2) params.set('satTitle', q2);
+	const q4 = document.getElementById('q-satTag').value;
+	if (q4) params.set('satTag', q4);
 	DATA_SET.satList = await api('/api/sats?' + params.toString());
 	draw();
 }
 
 function draw() {
 	const tbody = document.getElementById('grid-body');
-	tbody.innerHTML = '';
+	const fragment = document.createDocumentFragment();
 	DATA_SET.satList.list.forEach(function (row) {
 		const tr = document.createElement('tr');
 		COLS.forEach(function (key) {
@@ -82,8 +84,10 @@ function draw() {
 			td.textContent = row[key] == null ? '' : row[key];
 			tr.appendChild(td);
 		});
-		tbody.appendChild(tr);
+		fragment.appendChild(tr);
 	});
+	tbody.innerHTML = '';
+	tbody.appendChild(fragment);
 	document.getElementById('page-info').textContent =
 		DATA_SET.satList.pageNum + ' / ' + (DATA_SET.satList.pages || 1) + ' (총 ' + DATA_SET.satList.total + '건)';
 }

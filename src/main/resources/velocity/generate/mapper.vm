@@ -16,5 +16,5 @@ public interface ${req.pascal}Mapper {
 	${req.pascal}VO select${req.aliasUpper}(${pkType} ${req.alias}Num);
 	Integer insert${req.aliasUpper}(${req.pascal}VO ${req.alias});
 	Integer update${req.aliasUpper}(${req.pascal}VO ${req.alias});
-	Integer delete${req.aliasUpper}(${pkType} ${req.alias}Num);
+	Integer delete${req.aliasUpper}(List<${pkType}> ${req.alias}Nums);
 }

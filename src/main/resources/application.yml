@@ -20,6 +20,8 @@ security:
 generate:
   base-package: dev.axis
   default-database-name: axis
+  # 읽기 전용 감사 컬럼 — VO 선언·insert/update 대상에서 제외 (분류코드 ro)
+  ro-columns: creusr,credat,cretim,lmousr,lmodat,lmotim
   # DB 타입 → Java 타입 매핑. 새로운 타입은 코드 수정 없이 여기 추가한다.
   convert:
     string-type: char,varchar          # → String  (화면타입 ed: 한 줄 입력)

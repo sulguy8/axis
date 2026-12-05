@@ -4,7 +4,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
-import dev.axis.security.vo.UserVO;
+import dev.axis.security.vo.UserInfoVO;
 
 /**
  * 모든 화면 모델에 로그인 사용자를 "me"로 공급한다 (익명이면 null).
@@ -14,7 +14,7 @@ import dev.axis.security.vo.UserVO;
 public class CurrentUserAdvice {
 
 	@ModelAttribute("me")
-	public UserVO me(@AuthenticationPrincipal UserVO user) {
+	public UserInfoVO me(@AuthenticationPrincipal UserInfoVO user) {
 		return user;
 	}
 }

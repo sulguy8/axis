@@ -9,6 +9,7 @@ import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
 
 import dev.axis.common.exception.BizException;
+import dev.axis.common.util.SortUtil;
 import dev.axis.common.vo.PaginationVO;
 import dev.axis.domain.sat.mapper.SampleTemplateMapper;
 import dev.axis.domain.sat.vo.SampleTemplateVO;
@@ -22,9 +23,42 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class SampleTemplateService {
 
+	/** 정렬 허용 컬럼 — orders는 이 화이트리스트를 통과한 뒤에만 SQL에 닿는다 */
+	private static final List<String> SORTABLE_COLUMNS = List.of(
+			"SAT_NUM",
+
+			"SAT_TITLE",
+
+			"SAT_CONTENT",
+
+			"SAT_TAG",
+
+			"SAT_COUNT",
+
+			"SAT_PRICE",
+
+			"SAT_OPEN_AT",
+
+			"ACTIVE",
+
+			"CREUSR",
+
+			"CREDAT",
+
+			"CRETIM",
+
+			"LMOUSR",
+
+			"LMODAT",
+
+			"LMOTIM"
+
+	);
+
 	private final SampleTemplateMapper satMapper;
 
 	public PageInfo<SampleTemplateVO> selectSATList(SampleTemplateVO sat, PaginationVO page) {
+		sat.setOrders(SortUtil.whitelist(sat.getOrders(), SORTABLE_COLUMNS));
 		if (page.isPageFlag()) {
 			PageHelper.startPage(page.getPageNum(), page.getPageSize());
 		}
@@ -55,10 +89,7 @@ public class SampleTemplateService {
 
 	@Transactional
 	public Integer deleteSAT(List<Integer> satNums) {
-		int cnt = 0;
-		for (Integer num : satNums) {
-			cnt += satMapper.deleteSAT(num);
-		}
+		int cnt = satMapper.deleteSAT(satNums);
 		if (cnt != satNums.size()) {
 			throw new BizException("삭제 중 문제가 발생했습니다. 다시 시도해주세요.");
 		}

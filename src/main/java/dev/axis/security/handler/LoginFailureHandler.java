@@ -10,14 +10,20 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.web.authentication.AuthenticationFailureHandler;
 import org.springframework.stereotype.Component;
 
+import dev.axis.common.response.ApiResponse;
+import dev.axis.common.response.JsonResponseWriter;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import lombok.RequiredArgsConstructor;
 
 /**
  * 로그인 실패 시 JSON 응답(ApiResponse 봉투, HTTP 401).
  */
 @Component
+@RequiredArgsConstructor
 public class LoginFailureHandler implements AuthenticationFailureHandler {
+
+	private final JsonResponseWriter jsonWriter;
 
 	@Override
 	public void onAuthenticationFailure(HttpServletRequest request, HttpServletResponse response,
@@ -32,8 +38,6 @@ public class LoginFailureHandler implements AuthenticationFailureHandler {
 		} else {
 			message = "로그인에 실패했습니다. 다시 시도해주세요.";
 		}
-		response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-		response.setContentType("application/json;charset=UTF-8");
-		response.getWriter().print("{\"success\":false,\"data\":null,\"message\":\"" + message + "\"}");
+		jsonWriter.write(response, HttpServletResponse.SC_UNAUTHORIZED, ApiResponse.error(message));
 	}
 }

@@ -1,5 +1,6 @@
 package dev.axis.generate.vo;
 
+import dev.axis.common.util.NamingUtils;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
@@ -13,10 +14,23 @@ public class GenerateReqVO {
 	private String tableName;    // 예: USER_INFO
 	private String alias;        // 예: usi — 소문자 3글자, PK 컬럼({ALIAS}_NUM)과 일치해야 함
 
-	// 서비스가 계산해서 채우는 값 (템플릿에서 사용)
-	private String basePackage;    // dev.axis
-	private String domainPackage;  // dev.axis.domain.usi
-	private String pascal;         // UserInfo
-	private String aliasUpper;     // USI
-	private String aliasPascal;    // Usi (롬복 getter/setter 네이밍용)
+	// 서비스가 주입 (yml generate.base-package)
+	private String basePackage;  // dev.axis
+
+	// 이하 전부 입력에서 파생 — 상태를 들고 다니지 않는다 (Velocity가 getter로 접근)
+	public String getPascal() {
+		return NamingUtils.toPascal(tableName);        // UserInfo
+	}
+
+	public String getAliasUpper() {
+		return alias.toUpperCase();                    // USI
+	}
+
+	public String getAliasPascal() {
+		return NamingUtils.capitalize(alias);          // Usi (롬복 getter/setter 네이밍용)
+	}
+
+	public String getDomainPackage() {
+		return basePackage + ".domain." + alias;       // dev.axis.domain.usi
+	}
 }
