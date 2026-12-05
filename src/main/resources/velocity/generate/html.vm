@@ -41,9 +41,8 @@
 const COLS = [#foreach($gen in $genList)#if($gen.type != "ro" && $gen.varName != "active" && !$gen.hidden)'${gen.varName}'#if($foreach.hasNext), #end#end#end];
 
 const DATA_SET = {
-	${req.alias}List: [],                       /* select${req.aliasUpper}List — GET /api/${req.alias}s */
-	${req.alias}: {},                           /* select${req.aliasUpper} — GET /api/${req.alias}/{num} */
-	page: { pageNum: 1, pageSize: 20, total: 0, pages: 0 }
+	${req.alias}List: { list: [], total: 0, pageNum: 1, pageSize: 20, pages: 0 },	/* select${req.aliasUpper}List 응답(PageInfo) 그대로 */
+	${req.alias}: {}																/* select${req.aliasUpper} 응답(VO) 그대로 */
 };
 
 async function init() {
@@ -53,37 +52,34 @@ async function init() {
 
 function bindEvents() {
 	document.getElementById('btn-search').addEventListener('click', function () {
-		DATA_SET.page.pageNum = 1;
+		DATA_SET.${req.alias}List.pageNum = 1;
 		loadList();
 	});
 	document.getElementById('btn-prev').addEventListener('click', function () {
-		if (DATA_SET.page.pageNum > 1) { DATA_SET.page.pageNum--; loadList(); }
+		if (DATA_SET.${req.alias}List.pageNum > 1) { DATA_SET.${req.alias}List.pageNum--; loadList(); }
 	});
 	document.getElementById('btn-next').addEventListener('click', function () {
-		if (DATA_SET.page.pageNum < DATA_SET.page.pages) { DATA_SET.page.pageNum++; loadList(); }
+		if (DATA_SET.${req.alias}List.pageNum < DATA_SET.${req.alias}List.pages) { DATA_SET.${req.alias}List.pageNum++; loadList(); }
 	});
 }
 
 async function loadList() {
 	const params = new URLSearchParams();
-	params.set('pageNum', DATA_SET.page.pageNum);
-	params.set('pageSize', DATA_SET.page.pageSize);
+	params.set('pageNum', DATA_SET.${req.alias}List.pageNum);
+	params.set('pageSize', DATA_SET.${req.alias}List.pageSize);
 #foreach($gen in $genList)
 #if($gen.type == "ed")
 	if (document.getElementById('q-${gen.varName}').value) params.set('${gen.varName}', document.getElementById('q-${gen.varName}').value);
 #end
 #end
-	const data = await api('/api/${req.alias}s?' + params.toString());
-	DATA_SET.${req.alias}List = data.list;
-	DATA_SET.page.total = data.total;
-	DATA_SET.page.pages = data.pages;
+	DATA_SET.${req.alias}List = await api('/api/${req.alias}s?' + params.toString());
 	draw();
 }
 
 function draw() {
 	const tbody = document.getElementById('grid-body');
 	tbody.innerHTML = '';
-	DATA_SET.${req.alias}List.forEach(function (row) {
+	DATA_SET.${req.alias}List.list.forEach(function (row) {
 		const tr = document.createElement('tr');
 		COLS.forEach(function (key) {
 			const td = document.createElement('td');
@@ -93,7 +89,7 @@ function draw() {
 		tbody.appendChild(tr);
 	});
 	document.getElementById('page-info').textContent =
-		DATA_SET.page.pageNum + ' / ' + (DATA_SET.page.pages || 1) + ' (총 ' + DATA_SET.page.total + '건)';
+		DATA_SET.${req.alias}List.pageNum + ' / ' + (DATA_SET.${req.alias}List.pages || 1) + ' (총 ' + DATA_SET.${req.alias}List.total + '건)';
 }
 
 init();

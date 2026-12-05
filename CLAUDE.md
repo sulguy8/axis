@@ -54,14 +54,17 @@ Spring Boot 4.2 / Java 21 / MyBatis / Thymeleaf. **DB 스키마가 단일 진실
 - 업무 데이터는 서버 모델 주입이 아니라 init()에서 `api()`로 가져와 `DATA_SET`에 채운다.
 - **DATA_SET이 화면 데이터의 단일 원천(SSOT)이다.** 백엔드 응답을 새 변수에 담아 쓰지 않는다 —
   반드시 DATA_SET의 키에 할당하고, 렌더링·로직은 전부 DATA_SET에서 읽는다.
-- **DATA_SET 키는 백엔드 조회 메서드와 1:1 대응하며, 화면이 쓸 키를 최상단에 전부 선언한다**:
+- **DATA_SET 키는 백엔드 조회 메서드와 1:1 대응하고, 응답을 가공 없이 그대로 할당한다.**
+  화면이 쓸 키는 최상단에 전부 선언하며, 선언 초기값이 곧 첫 요청의 페이징 파라미터를 겸한다:
   ```js
   const DATA_SET = {
-      satList: [],   /* selectSATList — GET /api/sats */
-      sat: {},       /* selectSAT — GET /api/sat/{num} */
+      satList: { list: [], total: 0, pageNum: 1, pageSize: 20, pages: 0 },  /* selectSATList 응답(PageInfo) 그대로 */
+      sat: {}                                                               /* selectSAT 응답(VO) 그대로 */
   };
+  DATA_SET.satList = await api('/api/sats?' + params);  // 재조립 금지 — 응답 통째로
   ```
-  키 이름만 봐도 어느 API에서 온 데이터인지 알 수 있어야 한다.
+  페이징은 목록 키 안에 있다(화면에 목록이 여러 개면 각자 자기 페이징을 가진다).
+  다음 페이지 이동은 `DATA_SET.satList.pageNum`을 바꿔 재조회하면 응답이 서버 에코로 갱신한다.
 
 ## 제너레이터 (local 프로필 전용)
 
