@@ -26,7 +26,7 @@ Spring Boot 4.2 / Java 21 / MyBatis / Thymeleaf. **DB 스키마가 단일 진실
 | 필드/변수 | `usiService`, `usiMapper`, 컬럼 `USI_ID → usiId` |
 | 메서드 | `selectUSIList / selectUSI / insertUSI / updateUSI / deleteUSI` (alias 대문자 acronym) |
 | API URL | `GET /api/usis`(목록) `GET /api/usi/{usiNum}`(단건) `POST /api/usi`(등록) `POST /api/usi/mod`(수정) `POST /api/usi/del`(삭제) |
-| 화면 URL | `GET /d/usi` → `templates/domain/usi/usi.html` (`/d` = **d**omain. 데이터는 `/api/**`, 화면은 `/d/**`로 분리 — 시스템 경로(/login, /generate)와 alias 충돌 방지) |
+| 화면 URL | `GET /view/usi` → `templates/domain/usi/usi.html` (MVC의 View — 데이터는 `/api/**`, 화면은 `/view/**`로 분리. 시스템 경로(/login, /generate)와 alias 충돌도 방지) |
 | MyBatis | `@Alias("usi")`, XML의 `resultType="usi"`, SQL 테이블 alias `FROM USER_INFO usi` |
 | Mapper XML | `resources/mappers/domain/UserInfoMapper.xml` |
 

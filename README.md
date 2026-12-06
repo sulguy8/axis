@@ -58,7 +58,7 @@ src/main/java/dev/axis/domain/sat/
 ├── vo/SampleTemplateVO.java                   # CommonVO 상속, 컬럼 COMMENT가 주석으로
 └── mapper/SampleTemplateMapper.java
 src/main/resources/mappers/domain/SampleTemplateMapper.xml   # LIKE 동적검색, IN절 일괄 소프트딜리트, 감사 프래그먼트 include
-src/main/resources/templates/domain/sat/sat.html             # DATA_SET/init() 규약의 목록 화면 → GET /d/sat
+src/main/resources/templates/domain/sat/sat.html             # DATA_SET/init() 규약의 목록 화면 → GET /view/sat
 ```
 
 컬럼 COMMENT는 화면 라벨·코드 주석이 되고, `[hidden]` 마커가 붙은 컬럼은
@@ -75,7 +75,7 @@ docker run -d --name axis-redis -p 6379:6379 redis
 ```
 
 http://localhost:8081 → `admin / admin1234!` → **Generator**에서 `SAMPLE_TEMPLATE` + `sat`
-→ 전체 생성 → 재기동 → `/d/sat` 에서 생성된 화면 확인.
+→ 전체 생성 → 재기동 → `/view/sat` 에서 생성된 화면 확인.
 
 ## 6. 사람 + AI 혼성 팀에서의 운영
 
