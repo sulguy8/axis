@@ -38,6 +38,8 @@ Spring Boot 4.2 / Java 21 / MyBatis / Thymeleaf. **DB 스키마가 단일 진실
   `CommonSql.xml` 프래그먼트 include(수기 매퍼도 동일), 삭제는 IN절 일괄 소프트 딜리트, 페이징은 PageHelper(`PageInfo` 반환).
   정렬 `orders`는 생성된 Service가 `SortUtil.whitelist(orders, SORTABLE_COLUMNS)`로 자동 검증 — 원문이 SQL에 닿지 않는다.
 - **VO**: `CommonVO` 상속, 업무 컬럼만 선언. **의도된 단순화: 테이블당 VO 하나가 요청/응답/DB행을 겸한다**
+  - 용어 주의: 여기서 VO는 DDD의 Value Object(불변·무식별자)가 아니라 **한국 MyBatis 생태계 관용어**(테이블 1:1 데이터 홀더)다.
+    Entity(JPA 오연상)·DTO(테이블 대응 은폐) 대신 택한 이름이며, 접미사는 VO 하나만 쓴다 — DTO/Entity 접미사 혼용 금지.
   (Req/Res DTO 분리 없음 — 제너레이터가 구조를 보장하는 템플릿 특성상 단순성을 택함). 이를 지키기 위한 불변 규칙:
   - **VO에 테이블 컬럼 외 필드를 추가하지 않는다.** 조인·집계·화면 전용 데이터가 필요해지면 그때 별도 DTO를 만든다 (VO에 얹지 말 것).
   - **update는 null 스킵(부분 수정) 방식이다.** null 필드는 "변경 안 함"을 의미하며, 값을 빈 값으로 지우는 수정은 지원하지 않는다 — 필요하면 전용 API를 만든다.
